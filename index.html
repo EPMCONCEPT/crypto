@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptoVault • Data Entry Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+        
+        :root {
+            --tw-color-primary: #00ff9d;
+        }
+        
+        body {
+            font-family: 'Inter', system_ui, sans-serif;
+        }
+        
+        .glass {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+        }
+        
+        .coin-row {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .coin-row:hover {
+            background-color: rgba(0, 255, 157, 0.1);
+            transform: scale(1.02);
+        }
+        
+        .modal {
+            animation: modalPop 0.3s ease forwards;
+        }
+        
+        @keyframes modalPop {
+            0% { opacity: 0; transform: scale(0.95); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        
+        .slider-container {
+            scrollbar-width: none;
+        }
+        
+        .price-up { color: #00ff9d; }
+        .price-down { color: #ff3b5c; }
+    </style>
+</head>
+<body class="bg-[#0a0a0a] text-white min-h-screen pb-12">
+    <!-- HEADER / NAVBAR -->
+    <nav class="border-b border-white/10 bg-[#111] sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            
+            <!-- Logo + Title -->
+            <div class="flex items-center gap-x-3">
+                <div class="w-9 h-9 bg-[#00ff9d] rounded-2xl flex items-center justify-center text-black font-bold text-2xl rotate-12">₿</div>
+                <div>
+                    <span class="text-2xl font-semibold tracking-tighter">CryptoVault</span>
+                    <span class="text-xs block -mt-1 text-[#00ff9d]">DATA ENTRY PLATFORM</span>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="hidden md:flex items-center gap-x-8 text-sm font-medium">
+                <a onclick="navigateToSection('dashboard')" class="hover:text-[#00ff9d] transition-colors cursor-pointer flex items-center gap-x-1">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a onclick="navigateToSection('prices')" class="hover:text-[#00ff9d] transition-colors cursor-pointer flex items-center gap-x-1">
+                    <i class="fas fa-table"></i>
+                    <span>Price Table</span>
+                </a>
+                <a onclick="navigateToSection('alerts')" class="hover:text-[#00ff9d] transition-colors cursor-pointer flex items-center gap-x-1">
+                    <i class="fas fa-bell"></i>
+                    <span>Alerts</span>
+                </a>
+                <a onclick="showDataEntryModal()" class="hover:text-[#00ff9d] transition-colors cursor-pointer flex items-center gap-x-1 bg-white/10 hover:bg-white/20 px-4 py-1.5 rounded-2xl">
+                    <i class="fas fa-plus"></i>
+                    <span>Data Entry</span>
+                </a>
+                <a onclick="navigateToSection('team')" class="hover:text-[#00ff9d] transition-colors cursor-pointer flex items-center gap-x-1">
+    <i class="fas fa-users"></i>
+    <span>Team</span>
+</a>
+            </div>
+
+            <!-- Search -->
+            <div class="flex-1 max-w-md mx-8 relative">
+                <div onclick="focusSearch()" class="glass border border-white/20 rounded-3xl px-6 py-3 flex items-center gap-x-3 cursor-text">
+                    <i class="fas fa-search text-[#00ff9d]"></i>
+                    <input id="search-input" 
+                           type="text" 
+                           placeholder="Search any coin... (BTC, ETH, SOL...)"
+                           class="bg-transparent outline-none flex-1 text-sm placeholder:text-white/40"
+                           onkeyup="if(event.key==='Enter') handleSearch()">
+                </div>
+            </div>
+
+            <!-- Currency Toggle + User -->
+            <div class="flex items-center gap-x-4">
+                <div class="glass border border-white/20 rounded-3xl p-1 flex text-sm font-medium">
+                    <button onclick="switchCurrency('usd')" id="btn-usd" class="currency-btn px-6 py-2 rounded-3xl transition-all active">USD</button>
+                    <button onclick="switchCurrency('eur')" id="btn-eur" class="currency-btn px-6 py-2 rounded-3xl transition-all">EUR</button>
+                    <button onclick="switchCurrency('gbp')" id="btn-gbp" class="currency-btn px-6 py-2 rounded-3xl transition-all">GBP</button>
+                    <button onclick="switchCurrency('ngn')" id="btn-ngn" class="currency-btn px-6 py-2 rounded-3xl transition-all">NGN</button>
+                    <button onclick="switchCurrency('inr')" id="btn-inr" class="currency-btn px-6 py-2 rounded-3xl transition-all">INR</button>
+                </div>
+
+                <div class="flex items-center gap-x-2">
+                    <div class="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center text-xs font-bold">FD</div>
+                    <div class="hidden sm:block">
+                        <p class="text-sm font-medium">fullstack</p>
+                        <p class="text-[10px] text-white/50 -mt-0.5">Abuja, NG</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-6 pt-8">
+        
+        <!-- DASHBOARD SECTION -->
+        <section id="dashboard-section">
+            <div class="flex items-end justify-between mb-8">
+                <div>
+                    <h1 class="text-5xl font-semibold tracking-tighter">Welcome back 👋</h1>
+                    <p class="text-white/60 mt-2">Your crypto data entry platform • Live market at a glance</p>
+                </div>
+                <div class="text-right">
+                    <div id="last-updated" class="text-xs text-white/50 flex items-center gap-x-1 justify-end">
+                        <i class="fas fa-sync fa-spin"></i> Last updated just now
+                    </div>
+                </div>
+            </div>
+
+            <!-- MARKET STATISTICS CARDS -->
+            <div id="stats-grid" class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
+                <!-- Populated by JS -->
+            </div>
+
+            <!-- IMAGE SLIDER -->
+            <div class="mb-12">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-2xl font-semibold flex items-center gap-x-2">
+                        <i class="fas fa-fire text-orange-400"></i>
+                        Trending Coins
+                    </h2>
+                    <div class="flex gap-x-3">
+                        <button onclick="prevSlide()" class="w-10 h-10 glass rounded-2xl flex items-center justify-center hover:bg-white/10">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <button onclick="nextSlide()" class="w-10 h-10 glass rounded-2xl flex items-center justify-center hover:bg-white/10">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="slider" class="slider-container flex gap-6 overflow-x-auto pb-6 snap-x snap-mandatory scroll-smooth">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- QUICK PRICE CHART PREVIEW -->
+            <div class="mb-12 bg-[#111] rounded-3xl p-6 border border-white/10">
+                <div class="flex justify-between items-center mb-6">
+                    <div class="flex items-center gap-x-3">
+                        <img id="preview-coin-logo" src="" alt="" class="w-9 h-9">
+                        <div>
+                            <h3 id="preview-coin-name" class="font-semibold"></h3>
+                            <p id="preview-coin-symbol" class="text-white/50 text-sm"></p>
+                        </div>
+                    </div>
+                    <button onclick="viewFullChart()" 
+                            class="px-6 py-3 bg-[#00ff9d] text-black font-semibold rounded-2xl flex items-center gap-x-2 hover:scale-105 transition">
+                        <i class="fas fa-chart-line"></i>
+                        FULL PRICE CHART
+                    </button>
+                </div>
+                <canvas id="preview-chart" class="h-64"></canvas>
+            </div>
+        </section>
+
+        <!-- PRICE TABLE SECTION -->
+        <section id="prices-section" class="hidden">
+            <div class="flex justify-between items-baseline mb-6">
+                <h2 class="text-3xl font-semibold">All Cryptocurrencies</h2>
+                <div class="text-white/60 text-sm">
+                    Showing <span id="coin-count" class="font-mono"></span> coins • Sorted by market cap
+                </div>
+            </div>
+            
+            <div class="glass rounded-3xl overflow-hidden border border-white/10">
+                <table class="w-full">
+                    <thead class="bg-white/5 text-white/70 text-sm">
+                        <tr>
+                            <th class="text-left pl-8 py-6 font-medium">#</th>
+                            <th class="text-left py-6 font-medium">Coin</th>
+                            <th class="text-right py-6 font-medium pr-8">Price</th>
+                            <th class="text-right py-6 font-medium">24h %</th>
+                            <th class="text-right py-6 font-medium">Market Cap</th>
+                            <th class="text-right py-6 font-medium pr-8">Volume (24h)</th>
+                            <th class="w-16 text-center">Alert</th>
+                        </tr>
+                    </thead>
+                    <tbody id="price-table-body" class="divide-y divide-white/10 text-sm">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ALERTS SECTION -->
+        <section id="alerts-section" class="hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-semibold flex items-center gap-x-3">
+                    <i class="fas fa-bell text-[#00ff9d]"></i> Price Alerts
+                </h2>
+                <button onclick="showSetAlertModal()" 
+                        class="px-6 py-3 bg-[#00ff9d] text-black font-semibold rounded-2xl flex items-center gap-x-2">
+                    <i class="fas fa-plus"></i> New Alert
+                </button>
+            </div>
+            <div id="alerts-list" class="glass rounded-3xl p-6 min-h-[400px]">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+    </div>
+               <!-- TEAM SECTION -->
+        <section id="team-section" class="hidden">
+            <div class="mb-10">
+                <h2 class="text-4xl font-semibold tracking-tighter">Our Team</h2>
+                <p class="text-white/60 mt-2">Meet the passionate team behind CryptoVault</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Team Member 1 -->
+                <div class="glass rounded-3xl overflow-hidden">
+                    <img src="" 
+                         alt="Olayiwola" 
+                         class="w-full h-80 object-cover">
+                    <div class="p-6 text-center">
+                        <h3 class="text-2xl font-semibold">Olayiwola Tobiloba</h3>
+                        <p class="text-[#00ff9d] text-sm font-medium">Lead Developer & Founder</p>
+                        <p class="text-white/70 mt-4 text-sm leading-relaxed">
+                            SW20240115285
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Team Member 2 -->
+                <div class="glass rounded-3xl overflow-hidden">
+                    <img src="" 
+                         alt="Olaiwon" 
+                         class="w-full h-80 object-cover">
+                    <div class="p-6 text-center">
+                        <h3 class="text-2xl font-semibold">Olaiwon David</h3>
+                        <p class="text-[#00ff9d] text-sm font-medium">Senior Crypto Analyst</p>
+                        <p class="text-white/70 mt-4 text-sm leading-relaxed">
+                           SW20240115162
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Team Member 3 -->
+                <div class="glass rounded-3xl overflow-hidden">
+                    <img src="" 
+                         alt="Adeuyi" 
+                         class="w-full h-80 object-cover">
+                    <div class="p-6 text-center">
+                        <h3 class="text-2xl font-semibold">Adeuyi Tobiloba</h3>
+                        <p class="text-[#00ff9d] text-sm font-medium">UI/UX Designer</p>
+                        <p class="text-white/70 mt-4 text-sm leading-relaxed">
+                            SW20240117791
+                        </p>
+                    </div>
+                </div>
+                <!-- Team Member 2 -->
+                <div class="glass rounded-3xl overflow-hidden">
+                    <img src="" 
+                         alt="Shittu" 
+                         class="w-full h-80 object-cover">
+                    <div class="p-6 text-center">
+                        <h3 class="text-2xl font-semibold">Shittu Sheriff</h3>
+                        <p class="text-[#00ff9d] text-sm font-medium">Senior Crypto Analyst</p>
+                        <p class="text-white/70 mt-4 text-sm leading-relaxed">
+                            SW20240115608
+                        </p>
+                    </div>
+                </div>
+                <!-- Team Member 2 -->
+                <div class="glass rounded-3xl overflow-hidden">
+                    <img src="" 
+                         alt="Olaleye" 
+                         class="w-full h-80 object-cover">
+                    <div class="p-6 text-center">
+                        <h3 class="text-2xl font-semibold">Olaleye Ayomide</h3>
+                        <p class="text-[#00ff9d] text-sm font-medium">Senior Crypto Analyst</p>
+                        <p class="text-white/70 mt-4 text-sm leading-relaxed">
+                           SW20240117818
+                        </p>
+                    </div>
+                </div>
+                <!-- Team Member 2 -->
+                <div class="glass rounded-3xl overflow-hidden">
+                    <img src="" 
+                         alt="Rotimi" 
+                         class="w-full h-80 object-cover">
+                    <div class="p-6 text-center">
+                        <h3 class="text-2xl font-semibold">Elurotimi Emmanuel</h3>
+                        <p class="text-[#00ff9d] text-sm font-medium">Senior Crypto Analyst</p>
+                        <p class="text-white/70 mt-4 text-sm leading-relaxed">
+                            SW20240111291
+                        </p>
+                    </div>
+                </div>
+                <!-- Team Member 2 -->
+                <div class="glass rounded-3xl overflow-hidden">
+                    <img src="iron.jpg" 
+                         alt="Oyebode" 
+                         class="w-full h-80 object-cover">
+                    <div class="p-6 text-center">
+                        <h3 class="text-2xl font-semibold">Oyebode Blessing</h3>
+                        <p class="text-[#00ff9d] text-sm font-medium">Senior Crypto Analyst</p>
+                        <p class="text-white/70 mt-4 text-sm leading-relaxed">
+                            SW20240115360
+                        </p>
+                    </div>
+                </div>
+                <!-- Team Member 2 -->
+                <div class="glass rounded-3xl overflow-hidden">
+                    <img src="" 
+                         alt="Fadare" 
+                         class="w-full h-80 object-cover">
+                    <div class="p-6 text-center">
+                        <h3 class="text-2xl font-semibold">Fadare Samuel</h3>
+                        <p class="text-[#00ff9d] text-sm font-medium">Senior Crypto Analyst</p>
+                        <p class="text-white/70 mt-4 text-sm leading-relaxed">
+                           SW20240118306
+                        </p>
+                    </div>
+                </div>
+                <!-- Team Member 2 -->
+                <div class="glass rounded-3xl overflow-hidden">
+                    <img src="" 
+                         alt="Ojo" 
+                         class="w-full h-80 object-cover">
+                    <div class="p-6 text-center">
+                        <h3 class="text-2xl font-semibold">Ojo Ayomide</h3>
+                        <p class="text-[#00ff9d] text-sm font-medium">Senior Crypto Analyst</p>
+                        <p class="text-white/70 mt-4 text-sm leading-relaxed">
+                           SW20240116744
+                        </p>
+                    </div>
+                </div>
+                <!-- Team Member 2 -->
+                <div class="glass rounded-3xl overflow-hidden">
+                    <img src="" 
+                         alt="Akinlabi" 
+                         class="w-full h-80 object-cover">
+                    <div class="p-6 text-center">
+                        <h3 class="text-2xl font-semibold">Akinlabi Usman</h3>
+                        <p class="text-[#00ff9d] text-sm font-medium">Senior Crypto Analyst</p>
+                        <p class="text-white/70 mt-4 text-sm leading-relaxed">
+                           SW20240111127
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-16 text-center">
+                <p class="text-white/60">Interested in joining our team?</p>
+                <button onclick="alert('Thank you! We will contact you soon.')" 
+                        class="mt-4 px-8 py-3 bg-[#00ff9d] text-black font-semibold rounded-2xl hover:scale-105 transition">
+                    Apply Now
+                </button>
+            </div>
+        </section>
+    <!-- PRICE CHART MODAL -->
+    <div onclick="if(event.target.id === 'chart-modal') hideChartModal()" 
+         id="chart-modal"
+         class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-[9999] flex items-center justify-center">
+        <div onclick="event.stopImmediatePropagation()" 
+             class="modal bg-[#111] w-full max-w-4xl mx-4 rounded-3xl p-8">
+            <div class="flex justify-between items-center mb-6">
+                <div class="flex items-center gap-x-4">
+                    <img id="modal-coin-logo" class="w-12 h-12" alt="">
+                    <div>
+                        <h2 id="modal-coin-name" class="text-3xl font-semibold"></h2>
+                        <p id="modal-coin-symbol" class="text-white/60"></p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-x-6">
+                    <div id="modal-current-price" class="text-right"></div>
+                    <button onclick="hideChartModal()" 
+                            class="text-white/60 hover:text-white text-3xl leading-none">×</button>
+                </div>
+            </div>
+            
+            <button onclick="setAlertFromChart()" 
+                    class="mb-6 px-6 py-3 border border-[#00ff9d] hover:bg-[#00ff9d]/10 text-[#00ff9d] rounded-2xl flex items-center gap-x-2 w-full justify-center">
+                <i class="fas fa-bell"></i> Set Price Alert for this coin
+            </button>
+            
+            <div class="flex gap-x-8 mb-6">
+                <div onclick="loadChart(1)" class="cursor-pointer text-sm font-medium px-5 py-2 rounded-3xl hover:bg-white/10" id="chart-tab-1">24h</div>
+                <div onclick="loadChart(7)" class="cursor-pointer text-sm font-medium px-5 py-2 rounded-3xl hover:bg-white/10" id="chart-tab-7">7d</div>
+                <div onclick="loadChart(30)" class="cursor-pointer text-sm font-medium px-5 py-2 rounded-3xl bg-[#00ff9d] text-black" id="chart-tab-30">30d</div>
+                <div onclick="loadChart(90)" class="cursor-pointer text-sm font-medium px-5 py-2 rounded-3xl hover:bg-white/10" id="chart-tab-90">90d</div>
+            </div>
+            
+            <canvas id="main-chart" class="h-96"></canvas>
+        </div>
+    </div>
+
+    <!-- DATA ENTRY MODAL -->
+    <div onclick="if(event.target.id === 'entry-modal') hideEntryModal()" 
+         id="entry-modal"
+         class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-[9999] flex items-center justify-center">
+        <div onclick="event.stopImmediatePropagation()" 
+             class="modal bg-[#111] w-full max-w-lg mx-4 rounded-3xl p-8">
+            <h2 class="text-2xl font-semibold mb-6 flex items-center gap-x-2">
+                <i class="fas fa-plus-circle text-[#00ff9d]"></i>
+                Enter New Crypto Data
+            </h2>
+            
+            <form onsubmit="handleDataEntry(event)" class="space-y-6">
+                <div>
+                    <label class="text-white/70 text-sm block mb-2">Coin</label>
+                    <input id="entry-coin" list="coin-suggestions" 
+                           class="w-full bg-white/10 border border-white/20 rounded-2xl px-5 py-4 outline-none focus:border-[#00ff9d]"
+                           placeholder="Search coin name or symbol" required>
+                    <datalist id="coin-suggestions"></datalist>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="text-white/70 text-sm block mb-2">Amount Held</label>
+                        <input id="entry-amount" type="number" step="0.0001" 
+                               class="w-full bg-white/10 border border-white/20 rounded-2xl px-5 py-4 outline-none focus:border-[#00ff9d]"
+                               placeholder="0.00" required>
+                    </div>
+                    <div>
+                        <label class="text-white/70 text-sm block mb-2">Purchase Price (USD)</label>
+                        <input id="entry-price" type="number" step="0.01" 
+                               class="w-full bg-white/10 border border-white/20 rounded-2xl px-5 py-4 outline-none focus:border-[#00ff9d]"
+                               placeholder="0.00" required>
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="text-white/70 text-sm block mb-2">Date of Entry</label>
+                    <input id="entry-date" type="date" value="2026-03-31"
+                           class="w-full bg-white/10 border border-white/20 rounded-2xl px-5 py-4 outline-none focus:border-[#00ff9d]">
+                </div>
+                
+                <div class="flex gap-x-4">
+                    <button type="button" onclick="hideEntryModal()"
+                            class="flex-1 py-4 text-white/70 font-medium border border-white/20 rounded-2xl">Cancel</button>
+                    <button type="submit"
+                            class="flex-1 py-4 bg-[#00ff9d] text-black font-semibold rounded-2xl flex items-center justify-center gap-x-2">
+                        <i class="fas fa-save"></i>
+                        SAVE TO PORTFOLIO
+                    </button>
+                </div>
+            </form>
+            
+            <p class="text-center text-xs text-white/40 mt-6">Your entries are saved locally in browser (demo)</p>
+        </div>
+    </div>
+
+    <!-- SET ALERT MODAL -->
+    <div onclick="if(event.target.id === 'alert-modal') hideAlertModal()" 
+         id="alert-modal"
+         class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-[9999] flex items-center justify-center">
+        <div onclick="event.stopImmediatePropagation()" 
+             class="modal bg-[#111] w-full max-w-md mx-4 rounded-3xl p-8">
+            <h2 class="text-2xl font-semibold mb-6">Set Price Alert</h2>
+            
+            <div class="mb-4">
+                <label class="text-white/70 text-sm block mb-2">Select Coin</label>
+                <select id="alert-coin" class="w-full bg-white/10 border border-white/20 rounded-2xl px-5 py-4 outline-none"></select>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <div>
+                    <label class="text-white/70 text-sm block mb-2">Condition</label>
+                    <select id="alert-condition" class="w-full bg-white/10 border border-white/20 rounded-2xl px-5 py-4 outline-none">
+                        <option value="above">Price goes above</option>
+                        <option value="below">Price goes below</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-white/70 text-sm block mb-2">Target Price</label>
+                    <input id="alert-price" type="number" step="0.000001" 
+                           class="w-full bg-white/10 border border-white/20 rounded-2xl px-5 py-4 outline-none" placeholder="0.00">
+                </div>
+            </div>
+            
+            <div class="flex gap-x-4">
+                <button onclick="hideAlertModal()" class="flex-1 py-4 text-white/70 font-medium border border-white/20 rounded-2xl">Cancel</button>
+                <button onclick="saveAlert()" class="flex-1 py-4 bg-[#00ff9d] text-black font-semibold rounded-2xl">Create Alert</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ====================== GLOBAL VARIABLES ======================
+        let currentCurrency = 'usd'
+        let allCoins = []
+        let globalData = null
+        let currentChartInstance = null
+        let currentCoinId = null
+        let sliderIndex = 0
+        let portfolio = JSON.parse(localStorage.getItem('cryptoPortfolio')) || []
+        let alerts = JSON.parse(localStorage.getItem('cryptoAlerts')) || []
+        let lastPrices = {}
+        
+        const COINGECKO_BASE = 'https://api.coingecko.com/api/v3'
+
+        // ====================== FETCH DATA ======================
+        async function fetchGlobalData() {
+            try {
+                const res = await fetch(`${COINGECKO_BASE}/global`)
+                const data = await res.json()
+                globalData = data.data
+                return globalData
+            } catch (e) {
+                console.error('Global data failed', e)
+                return null
+            }
+        }
+        
+        async function fetchCoins() {
+            try {
+                const res = await fetch(`${COINGECKO_BASE}/coins/markets?vs_currency=${currentCurrency}&order=market_cap_desc&per_page=100&page=1&sparkline=false&price_change_percentage=24h`)
+                allCoins = await res.json()
+                document.getElementById('coin-count').textContent = allCoins.length
+                return allCoins
+            } catch (e) {
+                console.error('Coins fetch failed', e)
+                return []
+            }
+        }
+
+        // ====================== RENDER FUNCTIONS (unchanged) ======================
+        function renderMarketStats() {
+            const grid = document.getElementById('stats-grid')
+            if (!globalData) return
+            const totalCap = globalData.total_market_cap[currentCurrency] || globalData.total_market_cap.usd
+            const volume = globalData.total_volume[currentCurrency] || globalData.total_volume.usd
+            const btcDom = globalData.market_cap_percentage.btc.toFixed(1)
+            const ethDom = globalData.market_cap_percentage.eth.toFixed(1)
+            
+            const formatter = new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: currentCurrency.toUpperCase(),
+                notation: 'compact',
+                maximumFractionDigits: 2
+            })
+            
+            grid.innerHTML = `
+                <div class="glass rounded-3xl p-6">
+                    <p class="text-white/60 text-sm">Total Market Cap</p>
+                    <p class="text-4xl font-semibold mt-2">${formatter.format(totalCap)}</p>
+                </div>
+                <div class="glass rounded-3xl p-6">
+                    <p class="text-white/60 text-sm">24h Trading Volume</p>
+                    <p class="text-4xl font-semibold mt-2">${formatter.format(volume)}</p>
+                </div>
+                <div class="glass rounded-3xl p-6">
+                    <p class="text-white/60 text-sm">BTC Dominance</p>
+                    <p class="text-4xl font-semibold mt-2">${btcDom}%</p>
+                </div>
+                <div class="glass rounded-3xl p-6">
+                    <p class="text-white/60 text-sm">ETH Dominance</p>
+                    <p class="text-4xl font-semibold mt-2">${ethDom}%</p>
+                </div>
+            `
+        }
+        
+        function renderSlider() {
+            const container = document.getElementById('slider')
+            container.innerHTML = ''
+            const topCoins = allCoins.slice(0, 10)
+            topCoins.forEach((coin) => {
+                const change = coin.price_change_percentage_24h || 0
+                const cardHTML = `
+                <div onclick="selectCoinFromSlider('${coin.id}')" 
+                     class="min-w-[260px] snap-center bg-[#111] border border-white/10 rounded-3xl p-5 cursor-pointer hover:border-[#00ff9d]/50 transition-all">
+                    <div class="flex items-center justify-between">
+                        <img src="${coin.image}" alt="${coin.name}" class="w-10 h-10 rounded-2xl">
+                        <div class="text-right">
+                            <span class="text-xs px-3 py-1 rounded-3xl ${change >= 0 ? 'bg-emerald-400/10 text-emerald-400' : 'bg-red-400/10 text-red-400'}">
+                                ${change >= 0 ? '+' : ''}${change.toFixed(2)}%
+                            </span>
+                        </div>
+                    </div>
+                    <div class="mt-6">
+                        <p class="font-semibold">${coin.name}</p>
+                        <p class="text-white/50 text-sm">${coin.symbol.toUpperCase()}</p>
+                    </div>
+                    <div class="mt-8 flex justify-between items-baseline">
+                        <p class="text-3xl font-semibold">${coin.current_price.toLocaleString()}</p>
+                        <p class="text-xs text-white/60">${currentCurrency.toUpperCase()}</p>
+                    </div>
+                </div>`
+                container.innerHTML += cardHTML
+            })
+        }
+        
+        function renderPriceTable(filteredCoins = null) {
+            const tbody = document.getElementById('price-table-body')
+            const coinsToShow = filteredCoins || allCoins
+            let html = ''
+            coinsToShow.forEach(coin => {
+                const change = coin.price_change_percentage_24h || 0
+                const changeClass = change >= 0 ? 'price-up' : 'price-down'
+                const formatter = new Intl.NumberFormat('en-US', {
+                    style: 'currency',
+                    currency: currentCurrency.toUpperCase(),
+                    notation: 'compact'
+                })
+                html += `
+                <tr onclick="showPriceChartFromTable('${coin.id}')" class="coin-row cursor-pointer">
+                    <td class="pl-8 py-5 font-mono text-white/60">${coin.market_cap_rank}</td>
+                    <td class="py-5">
+                        <div class="flex items-center gap-x-3">
+                            <img src="${coin.image}" alt="" class="w-8 h-8 rounded-2xl">
+                            <div>
+                                <span class="font-medium">${coin.name}</span>
+                                <span class="ml-2 text-white/50 text-xs">${coin.symbol.toUpperCase()}</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="text-right py-5 pr-8 font-semibold">${coin.current_price.toLocaleString()}</td>
+                    <td class="text-right py-5 pr-8 ${changeClass}">${change >= 0 ? '+' : ''}${change.toFixed(2)}%</td>
+                    <td class="text-right py-5">${formatter.format(coin.market_cap)}</td>
+                    <td class="text-right py-5 pr-8">${formatter.format(coin.total_volume)}</td>
+                    <td class="text-center">
+                        <button onclick="event.stopImmediatePropagation(); showSetAlertModal('${coin.id}')" class="text-[#00ff9d] hover:text-white">
+                            <i class="fas fa-bell"></i>
+                        </button>
+                    </td>
+                </tr>`
+            })
+            tbody.innerHTML = html || `<tr><td colspan="7" class="text-center py-12 text-white/40">No coins found</td></tr>`
+        }
+
+        function renderAlerts() {
+            const container = document.getElementById('alerts-list')
+            if (alerts.length === 0) {
+                container.innerHTML = `<p class="text-center text-white/50 py-12">No active alerts. Click the bell icon in the table to create one.</p>`
+                return
+            }
+            let html = ''
+            alerts.forEach((alert, index) => {
+                const coin = allCoins.find(c => c.id === alert.coinId)
+                if (!coin) return
+                html += `
+                <div class="flex items-center justify-between p-5 bg-white/5 rounded-2xl mb-3">
+                    <div class="flex items-center gap-x-4">
+                        <img src="${coin.image}" class="w-10 h-10 rounded-2xl">
+                        <div>
+                            <p class="font-medium">${coin.name}</p>
+                            <p class="text-sm text-white/60">${alert.condition.toUpperCase()} ${alert.targetPrice} ${alert.currency.toUpperCase()}</p>
+                        </div>
+                    </div>
+                    <button onclick="deleteAlert(${index}); event.stopImmediatePropagation()" class="text-red-400">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>`
+            })
+            container.innerHTML = html
+        }
+
+        // ====================== ALERT FUNCTIONS ======================
+        function showSetAlertModal(preselectedId = null) {
+            const select = document.getElementById('alert-coin')
+            select.innerHTML = ''
+            allCoins.forEach(coin => {
+                const option = document.createElement('option')
+                option.value = coin.id
+                option.textContent = `${coin.name} (${coin.symbol.toUpperCase()})`
+                if (coin.id === preselectedId) option.selected = true
+                select.appendChild(option)
+            })
+            document.getElementById('alert-modal').classList.remove('hidden')
+            document.getElementById('alert-modal').classList.add('flex')
+        }
+        
+        function hideAlertModal() {
+            const modal = document.getElementById('alert-modal')
+            modal.classList.add('hidden')
+            modal.classList.remove('flex')
+        }
+        
+        function saveAlert() {
+            const coinId = document.getElementById('alert-coin').value
+            const condition = document.getElementById('alert-condition').value
+            const targetPrice = parseFloat(document.getElementById('alert-price').value)
+            
+            if (!coinId || !targetPrice) {
+                alert("Please select coin and enter target price")
+                return
+            }
+            
+            alerts.push({
+                id: Date.now(),
+                coinId: coinId,
+                condition: condition,
+                targetPrice: targetPrice,
+                currency: currentCurrency
+            })
+            
+            localStorage.setItem('cryptoAlerts', JSON.stringify(alerts))
+            hideAlertModal()
+            renderAlerts()
+            showToast(`✅ Alert set for ${allCoins.find(c => c.id === coinId).name}`)
+        }
+        
+        function deleteAlert(index) {
+            alerts.splice(index, 1)
+            localStorage.setItem('cryptoAlerts', JSON.stringify(alerts))
+            renderAlerts()
+        }
+        
+        function setAlertFromChart() {
+            hideChartModal()
+            if (currentCoinId) showSetAlertModal(currentCoinId)
+        }
+        
+        function showToast(message) {
+            const toast = document.createElement('div')
+            toast.style.cssText = 'position:fixed; bottom:30px; right:30px; background:#00ff9d; color:#000; padding:16px 24px; border-radius:9999px; font-weight:600; z-index:99999;'
+            toast.textContent = message
+            document.body.appendChild(toast)
+            setTimeout(() => toast.remove(), 4000)
+        }
+
+        // Real-time alert checker
+        async function checkAlerts() {
+            if (alerts.length === 0) return
+            try {
+                const ids = alerts.map(a => a.coinId).join(',')
+                const res = await fetch(`${COINGECKO_BASE}/coins/markets?vs_currency=${currentCurrency}&ids=${ids}`)
+                const updatedCoins = await res.json()
+                
+                updatedCoins.forEach(coin => {
+                    const alert = alerts.find(a => a.coinId === coin.id)
+                    if (!alert) return
+                    
+                    const currentPrice = coin.current_price
+                    let triggered = false
+                    if (alert.condition === 'above' && currentPrice >= alert.targetPrice) triggered = true
+                    if (alert.condition === 'below' && currentPrice <= alert.targetPrice) triggered = true
+                    
+                    if (triggered) {
+                        const msg = `${coin.name} ${alert.condition === 'above' ? '↑' : '↓'} ${currentPrice} ${currentCurrency.toUpperCase()}`
+                        showToast(`🚨 ${msg}`)
+                        if (Notification.permission === "granted") {
+                            new Notification("CryptoVault Alert", { body: msg, icon: coin.image })
+                        }
+                    }
+                    lastPrices[coin.id] = currentPrice
+                })
+            } catch (e) {
+                console.error("Alert check failed", e)
+            }
+        }
+
+        // ====================== CHART FUNCTIONS ======================
+        async function fetchChartData(coinId, days) {
+            try {
+                const res = await fetch(`${COINGECKO_BASE}/coins/${coinId}/market_chart?vs_currency=${currentCurrency}&days=${days}`)
+                const data = await res.json()
+                return data.prices || []
+            } catch (e) {
+                return []
+            }
+        }
+        
+        async function showPriceChart(coin) {
+            currentCoinId = coin.id
+            document.getElementById('modal-coin-logo').src = coin.image
+            document.getElementById('modal-coin-name').textContent = coin.name
+            document.getElementById('modal-coin-symbol').textContent = coin.symbol.toUpperCase()
+            
+            const priceEl = document.getElementById('modal-current-price')
+            priceEl.innerHTML = `
+                <div class="text-4xl font-semibold">${coin.current_price.toLocaleString()}</div>
+                <div class="text-sm ${coin.price_change_percentage_24h >= 0 ? 'text-emerald-400' : 'text-red-400'}">
+                    ${coin.price_change_percentage_24h >= 0 ? '▲' : '▼'} ${coin.price_change_percentage_24h.toFixed(2)}% (24h)
+                </div>
+            `
+            document.getElementById('chart-modal').classList.remove('hidden')
+            document.getElementById('chart-modal').classList.add('flex')
+            
+            const prices = await fetchChartData(coin.id, 30)
+            renderChart(prices)
+        }
+        
+        function showPriceChartFromTable(coinId) {
+            const coin = allCoins.find(c => c.id === coinId)
+            if (coin) showPriceChart(coin)
+        }
+        
+        function hideChartModal() {
+            const modal = document.getElementById('chart-modal')
+            modal.classList.add('hidden')
+            modal.classList.remove('flex')
+            if (currentChartInstance) {
+                currentChartInstance.destroy()
+                currentChartInstance = null
+            }
+        }
+        
+        function renderChart(priceData) {
+            const ctx = document.getElementById('main-chart')
+            if (currentChartInstance) currentChartInstance.destroy()
+            
+            const labels = priceData.map((p) => new Date(p[0]).toLocaleDateString('en-US', {month:'short', day:'numeric'}))
+            const values = priceData.map(p => p[1])
+            
+            currentChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: `Price (${currentCurrency.toUpperCase()})`,
+                        data: values,
+                        borderColor: '#00ff9d',
+                        borderWidth: 3,
+                        tension: 0.4,
+                        pointRadius: 0,
+                    }]
+                },
+                options: {
+                    responsive: false,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { color: '#888' } },
+                        x: { grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { color: '#888' } }
+                    }
+                }
+            })
+        }
+        
+        async function loadChart(days) {
+            document.querySelectorAll('#chart-modal .flex > div').forEach(el => {
+                el.classList.remove('bg-[#00ff9d]', 'text-black')
+                if (parseInt(el.id.split('-')[2]) === days) el.classList.add('bg-[#00ff9d]', 'text-black')
+            })
+            const prices = await fetchChartData(currentCoinId, days)
+            renderChart(prices)
+        }
+        
+        function viewFullChart() {
+            if (allCoins.length > 0) showPriceChart(allCoins[0])
+        }
+        
+        function selectCoinFromSlider(coinId) {
+            const coin = allCoins.find(c => c.id === coinId)
+            if (coin) showPriceChart(coin)
+        }
+
+        // ====================== OTHER FUNCTIONS (unchanged) ======================
+        function handleSearch() {
+            const query = document.getElementById('search-input').value.toLowerCase().trim()
+            if (!query) {
+                renderPriceTable()
+                return
+            }
+            const filtered = allCoins.filter(coin => 
+                coin.name.toLowerCase().includes(query) || 
+                coin.symbol.toLowerCase().includes(query)
+            )
+            renderPriceTable(filtered)
+            navigateToSection('prices')
+        }
+        
+        function focusSearch() {
+            document.getElementById('search-input').focus()
+        }
+        
+        async function switchCurrency(currency) {
+            currentCurrency = currency
+            document.querySelectorAll('.currency-btn').forEach(btn => {
+                if (btn.id === `btn-${currency}`) {
+                    btn.classList.add('active', 'bg-[#00ff9d]', 'text-black')
+                } else {
+                    btn.classList.remove('active', 'bg-[#00ff9d]', 'text-black')
+                }
+            })
+            await Promise.all([fetchCoins(), fetchGlobalData()])
+            renderMarketStats()
+            renderSlider()
+            renderPriceTable()
+            renderAlerts()
+        }
+        
+       function navigateToSection(section) {
+    // Hide all sections
+    document.getElementById('dashboard-section').classList.add('hidden')
+    document.getElementById('prices-section').classList.add('hidden')
+    document.getElementById('alerts-section').classList.add('hidden')
+    document.getElementById('team-section').classList.add('hidden')
+    
+    // Show the requested section
+    if (section === 'dashboard') {
+        document.getElementById('dashboard-section').classList.remove('hidden')
+    } else if (section === 'prices') {
+        document.getElementById('prices-section').classList.remove('hidden')
+    } else if (section === 'alerts') {
+        document.getElementById('alerts-section').classList.remove('hidden')
+        renderAlerts()
+    } else if (section === 'team') {
+        document.getElementById('team-section').classList.remove('hidden')
+    }
+}
+        
+        function showDataEntryModal() {
+            const datalist = document.getElementById('coin-suggestions')
+            datalist.innerHTML = ''
+            allCoins.slice(0, 50).forEach(coin => {
+                const option = document.createElement('option')
+                option.value = `${coin.name} (${coin.symbol.toUpperCase()})`
+                datalist.appendChild(option)
+            })
+            document.getElementById('entry-modal').classList.remove('hidden')
+            document.getElementById('entry-modal').classList.add('flex')
+        }
+        
+        function hideEntryModal() {
+            const modal = document.getElementById('entry-modal')
+            modal.classList.add('hidden')
+            modal.classList.remove('flex')
+        }
+        
+        function handleDataEntry(e) {
+            e.preventDefault()
+            const coinInput = document.getElementById('entry-coin').value
+            const amount = parseFloat(document.getElementById('entry-amount').value)
+            const price = parseFloat(document.getElementById('entry-price').value)
+            const date = document.getElementById('entry-date').value
+            
+            const coinMatch = allCoins.find(c => 
+                coinInput.toLowerCase().includes(c.name.toLowerCase()) || 
+                coinInput.toLowerCase().includes(c.symbol.toLowerCase())
+            )
+            
+            if (!coinMatch) {
+                alert('Coin not found. Please choose from suggestions.')
+                return
+            }
+            
+            const entry = {
+                id: Date.now(),
+                coinId: coinMatch.id,
+                coinName: coinMatch.name,
+                coinSymbol: coinMatch.symbol,
+                amount: amount,
+                purchasePrice: price,
+                date: date,
+                currentPrice: coinMatch.current_price,
+                currency: currentCurrency
+            }
+            
+            portfolio.unshift(entry)
+            localStorage.setItem('cryptoPortfolio', JSON.stringify(portfolio))
+            hideEntryModal()
+            const toast = document.createElement('div')
+            toast.style.cssText = 'position:fixed; bottom:20px; right:20px; background:#00ff9d; color:black; padding:16px 24px; border-radius:9999px; font-weight:600;'
+            toast.textContent = `✅ ${amount} ${coinMatch.symbol.toUpperCase()} added!`
+            document.body.appendChild(toast)
+            setTimeout(() => toast.remove(), 3000)
+        }
+        
+        async function loadPreviewChart() {
+            if (allCoins.length === 0) return
+            const topCoin = allCoins[0]
+            document.getElementById('preview-coin-logo').src = topCoin.image
+            document.getElementById('preview-coin-name').textContent = topCoin.name
+            document.getElementById('preview-coin-symbol').textContent = topCoin.symbol.toUpperCase()
+            
+            const prices = await fetchChartData(topCoin.id, 7)
+            const ctx = document.getElementById('preview-chart')
+            if (window.previewChartInstance) window.previewChartInstance.destroy()
+            
+            window.previewChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: prices.map((_, i) => i % 2 === 0 ? '' : new Date(prices[i][0]).getDate()),
+                    datasets: [{ data: prices.map(p => p[1]), borderColor: '#00ff9d', borderWidth: 3, tension: 0.4, pointRadius: 0 }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { x: { display: false }, y: { display: false } }
+                }
+            })
+        }
+        
+        // ====================== INITIALIZATION ======================
+        async function initializeApp() {
+            await Promise.all([fetchGlobalData(), fetchCoins()])
+            
+            renderMarketStats()
+            renderSlider()
+            renderPriceTable()
+            loadPreviewChart()
+            renderAlerts()
+            
+            navigateToSection('dashboard')
+            
+            if ("Notification" in window && Notification.permission === "default") {
+                Notification.requestPermission()
+            }
+            
+            // Real-time price alerts check every 30 seconds
+            setInterval(checkAlerts, 30000)
+            checkAlerts()
+            
+            document.getElementById('btn-usd').classList.add('bg-[#00ff9d]', 'text-black')
+        }
+        
+        window.onload = initializeApp
+    </script>
+</body>
+</html>
